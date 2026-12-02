@@ -28,13 +28,6 @@
 
       <p id="mensaje-turnos" class="mensaje-panel" role="status"></p>
 
-      <!-- Nota sobre el entrenador, visible mientras no exista
-       un listado de cuentas de entrenador para elegir de una lista. -->
-      <p class="nota-modulo">
-        El entrenador se indica por su ID de cuenta hasta que el módulo de
-        Cuentas permita elegirlo de una lista.
-      </p>
-
       <!-- Alta y edicion de un turno individual. -->
       <form id="formulario-turno" class="tarjeta-panel formulario-turno" hidden>
         <h3 id="titulo-formulario-turno">Agregar turno individual</h3>
@@ -62,8 +55,8 @@
           </div>
 
           <div class="campo-formulario">
-            <label for="entrenadorId">ID del entrenador</label>
-            <input type="text" id="entrenadorId" name="entrenadorId" maxlength="24" required />
+            <label for="entrenadorId">Entrenador</label>
+            <select id="entrenadorId" name="entrenadorId" required></select>
           </div>
 
           <div class="campo-formulario campo-ancho">
