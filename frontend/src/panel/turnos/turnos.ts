@@ -119,9 +119,8 @@ if (usuario) {
   const botonBajaLote = elemento<HTMLButtonElement>('#boton-baja-lote')
   const botonEliminarLote = elemento<HTMLButtonElement>('#boton-eliminar-lote')
 
-  /* Solo el Administrador puede operar en lote. Para el Entrenador
-   ni siquiera mostramos la columna de seleccion. */
-  if (!esAdmin) columnaSeleccion.hidden = true
+
+  columnaSeleccion.hidden = !esAdmin
 
   const seleccionLote = new Set<string>()
 
