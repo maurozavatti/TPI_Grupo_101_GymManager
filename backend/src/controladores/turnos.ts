@@ -54,7 +54,21 @@ async function consultarConfiguracion(db: Db): Promise<ConfiguracionAgenda> {
 }
 
 async function listarTurnos(db: Db, respuesta: ServerResponse): Promise<void> {
-    const turnos = await db.collection<Turno>('turnos').find({}).sort({ dia: 1, horaInicio: 1 }).toArray()
+    const turnos = await db.collection<Turno>('turnos').find({}).toArray()
+    turnos.sort((a, b) => {
+        const posicionDia = diasSemana.indexOf(a.dia) - diasSemana.indexOf(b.dia)
+        return posicionDia !== 0 ? posicionDia : a.horaInicio.localeCompare(b.horaInicio)
+    })
+
+    const entrenadorIds = [...new Map(turnos.map(turno => [turno.entrenadorId.toHexString(), turno.entrenadorId])).values()]
+    const entrenadores = entrenadorIds.length
+        ? await db.collection('usuarios').find({ _id: { $in: entrenadorIds } }).project({ nombre: 1, apellido: 1 }).toArray()
+        : []
+    const nombresEntrenadores = new Map(entrenadores.map(entrenador => [
+        entrenador._id.toHexString(),
+        `${entrenador.apellido ?? ''}, ${entrenador.nombre ?? ''}`.trim(),
+    ]))
+
     responder(respuesta, 200, {
         turnos: turnos.map(turno => ({
             id: turno._id.toHexString(),
@@ -63,6 +77,7 @@ async function listarTurnos(db: Db, respuesta: ServerResponse): Promise<void> {
             horaFin: turno.horaFin,
             capacidad: turno.capacidad,
             entrenadorId: turno.entrenadorId.toHexString(),
+            entrenadorNombre: nombresEntrenadores.get(turno.entrenadorId.toHexString()) ?? 'Sin nombre',
             activo: turno.activo,
             observaciones: turno.observaciones ?? '',
             ocupacion: (turno.clientes ?? []).length,

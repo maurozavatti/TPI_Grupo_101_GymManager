@@ -29,9 +29,16 @@ interface Turno {
   horaFin: string
   capacidad: number
   entrenadorId: string
+  entrenadorNombre: string
   activo: boolean
   observaciones: string
   ocupacion: number
+}
+
+interface EntrenadorOpcion {
+  id: string
+  nombre: string
+  apellido: string
 }
 
 interface Franja {
@@ -87,7 +94,7 @@ if (usuario) {
   const campoDia = elemento<HTMLSelectElement>('#dia')
   const campoHoraInicio = elemento<HTMLInputElement>('#horaInicio')
   const campoHoraFin = elemento<HTMLInputElement>('#horaFin')
-  const campoEntrenadorId = elemento<HTMLInputElement>('#entrenadorId')
+  const campoEntrenadorId = elemento<HTMLSelectElement>('#entrenadorId')
 
   /* La hora de fin del turno individual se recalcula sola cada vez
    que cambia la hora de inicio: siempre dura una hora exacta. */
@@ -124,6 +131,33 @@ if (usuario) {
 
   const seleccionLote = new Set<string>()
 
+  let entrenadores: EntrenadorOpcion[] = []
+
+  async function cargarEntrenadores(): Promise<void> {
+    if (!esAdmin) {
+      entrenadores = [{ id: sesion.id, nombre: sesion.nombre, apellido: sesion.apellido }]
+      return
+    }
+    try {
+      const datos = await solicitarAPI<{
+        cuentas: { id: string, nombre: string, apellido: string, rol: unknown, activo: boolean }[]
+      }>('/api/cuentas')
+      entrenadores = datos.cuentas
+        .filter(cuenta => cuenta.activo && incluyeRol(cuenta.rol, ['ENTRENADOR']))
+        .sort((a, b) => `${a.apellido} ${a.nombre}`.localeCompare(`${b.apellido} ${b.nombre}`, 'es'))
+    } catch {
+      entrenadores = []
+    }
+  }
+
+  function poblarSelectEntrenador(select: HTMLSelectElement, valorActual: string): void {
+    select.replaceChildren(new Option('Seleccioná un entrenador', ''))
+    for (const entrenador of entrenadores) {
+      select.add(new Option(`${entrenador.apellido}, ${entrenador.nombre}`, entrenador.id))
+    }
+    select.value = valorActual
+  }
+
   /* Carga las opciones del select de dia, una sola vez. */
   for (const dia of diasSemana) {
     const opcion = document.createElement('option')
@@ -152,7 +186,8 @@ if (usuario) {
     formularioTurno.reset()
     campoTurnoId.value = ''
     tituloFormularioTurno.textContent = 'Agregar turno individual'
-    if (!esAdmin) campoEntrenadorId.value = sesion.id
+    poblarSelectEntrenador(campoEntrenadorId, esAdmin ? '' : sesion.id)
+    campoEntrenadorId.disabled = !esAdmin
     formularioTurno.hidden = false
   }
 
@@ -161,13 +196,14 @@ if (usuario) {
     formularioTurno.reset()
     campoTurnoId.value = turno.id
     tituloFormularioTurno.textContent = 'Editar turno'
+    poblarSelectEntrenador(campoEntrenadorId, turno.entrenadorId)
+    campoEntrenadorId.disabled = !esAdmin
 
     const campos: Record<string, string> = {
       dia: turno.dia,
       horaInicio: turno.horaInicio,
       horaFin: turno.horaFin,
       capacidad: String(turno.capacidad),
-      entrenadorId: turno.entrenadorId,
       observaciones: turno.observaciones,
     }
 
@@ -243,7 +279,7 @@ if (usuario) {
     celdaHorario.textContent = `${turno.horaInicio} a ${turno.horaFin}`
 
     const celdaEntrenador = document.createElement('td')
-    celdaEntrenador.textContent = turno.entrenadorId
+    celdaEntrenador.textContent = turno.entrenadorNombre
 
     const celdaCupo = document.createElement('td')
     celdaCupo.textContent = String(turno.capacidad)
@@ -422,11 +458,9 @@ if (usuario) {
     const fila = document.createElement('div')
     fila.className = 'fila-trabajo'
 
-    const campoEntrenador = document.createElement('input')
-    campoEntrenador.type = 'text'
-    campoEntrenador.placeholder = 'ID del entrenador'
+    const campoEntrenador = document.createElement('select')
     campoEntrenador.required = true
-    campoEntrenador.value = trabajo.entrenadorId
+    poblarSelectEntrenador(campoEntrenador, trabajo.entrenadorId)
     campoEntrenador.disabled = !esAdmin
 
     const contenedorDias = document.createElement('div')
@@ -499,7 +533,7 @@ if (usuario) {
 
   function recolectarTrabajos(): Trabajo[] {
     return [...listaTrabajos.querySelectorAll<HTMLDivElement>('.fila-trabajo')].map((fila) => {
-      const campoEntrenador = fila.querySelector<HTMLInputElement>('input[type="text"]')
+      const campoEntrenador = fila.querySelector<HTMLSelectElement>('select')
       const dias = [...fila.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map(c => c.value)
       return { entrenadorId: campoEntrenador?.value ?? '', dias }
     })
@@ -584,6 +618,7 @@ if (usuario) {
           /* FormData entrega todo como texto. El backend exige que
            capacidad sea un numero (ver entero() en compartidos/http.ts). */
           capacidad: Number(datos.get('capacidad')),
+          entrenadorId: campoEntrenadorId.value,
         }),
       })
       ocultarFormularios()
@@ -609,5 +644,6 @@ if (usuario) {
     await enviarGenerarAgenda()
   })
 
+  await cargarEntrenadores()
   await cargarTurnos()
 }
