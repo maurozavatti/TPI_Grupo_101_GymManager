@@ -28,12 +28,20 @@ if (usuario) {
     return resultado
   }
   const selectorSeccion = el<HTMLElement>('#selector-seccion')
-  const selectorCliente = el<HTMLSelectElement>('#selector-cliente')
+  const buscarCliente = el<HTMLInputElement>('#buscar-cliente-historia')
+  const resultadosCliente = el<HTMLUListElement>('#resultados-cliente-historia')
   const tarjeta = el<HTMLElement>('#tarjeta-historia')
   const mensaje = el<HTMLParagraphElement>('#mensaje-historia')
   const formulario = el<HTMLFormElement>('#formulario-historia')
   const botonGuardar = el<HTMLButtonElement>('#guardar-historia')
   let clienteActual: Cliente | null = null
+
+  function normalizarTexto(texto: string): string {
+    return texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+  }
 
   function limpiarCampos(): void {
     el<HTMLTextAreaElement>('#antecedentes').value = ''
@@ -85,29 +93,79 @@ if (usuario) {
 
   if (esPersonal) {
     selectorSeccion.hidden = false
+    let clientes: Cliente[] = []
+
+    function ocultarResultados(): void {
+      resultadosCliente.replaceChildren()
+      resultadosCliente.hidden = true
+    }
+
+    function elegirCliente(cliente: Cliente): void {
+      buscarCliente.value = `${cliente.apellido}, ${cliente.nombre}${cliente.activo ? '' : ' (inactivo)'}`
+      ocultarResultados()
+      void cargarHistoria(cliente.id)
+    }
+
+    function mostrarResultados(): void {
+      const busqueda = normalizarTexto(buscarCliente.value.trim())
+      resultadosCliente.replaceChildren()
+
+      if (!busqueda) {
+        ocultarResultados()
+        return
+      }
+
+      const coincidencias = clientes
+        .filter((cliente) => {
+          const texto = normalizarTexto(`${cliente.nombre} ${cliente.apellido} ${cliente.dni}`)
+          return texto.includes(busqueda)
+        })
+        .slice(0, 20)
+
+      if (coincidencias.length === 0) {
+        const item = document.createElement('li')
+        item.className = 'sin-resultados'
+        item.textContent = 'No se encontraron clientes.'
+        resultadosCliente.append(item)
+        resultadosCliente.hidden = false
+        return
+      }
+
+      for (const cliente of coincidencias) {
+        const item = document.createElement('li')
+        const boton = document.createElement('button')
+        boton.type = 'button'
+        boton.className = `resultado-cliente${cliente.activo ? '' : ' inactivo'}`
+        boton.textContent = `${cliente.apellido}, ${cliente.nombre} · DNI ${cliente.dni}${cliente.activo ? '' : ' (inactivo)'}`
+        boton.addEventListener('click', () => elegirCliente(cliente))
+        item.append(boton)
+        resultadosCliente.append(item)
+      }
+      resultadosCliente.hidden = false
+    }
+
     try {
       const datos = await solicitarAPI<{ clientes: Cliente[] }>('/api/clientes')
-      const clientes = datos.clientes
+      clientes = datos.clientes
         .sort((a, b) => `${a.apellido} ${a.nombre}`.localeCompare(`${b.apellido} ${b.nombre}`, 'es'))
-      selectorCliente.replaceChildren(new Option('Seleccioná un cliente', ''))
-      for (const cliente of clientes) {
-        selectorCliente.add(new Option(
-          `${cliente.apellido}, ${cliente.nombre} · DNI ${cliente.dni}${cliente.activo ? '' : ' (inactivo)'}`,
-          cliente.id,
-        ))
-      }
-      mensaje.textContent = 'Seleccioná un cliente para consultar o actualizar su historia.'
+      mensaje.textContent = 'Buscá un cliente para consultar o actualizar su historia.'
     } catch (error) {
       mensaje.textContent = error instanceof Error ? error.message : 'No se pudo cargar el listado de clientes.'
       mensaje.classList.add('estado-error')
     }
-    selectorCliente.addEventListener('change', () => {
-      if (!selectorCliente.value) {
+
+    buscarCliente.addEventListener('input', () => {
+      if (!buscarCliente.value.trim()) {
         tarjeta.hidden = true
         clienteActual = null
-        return
       }
-      void cargarHistoria(selectorCliente.value)
+      mostrarResultados()
+    })
+    buscarCliente.addEventListener('focus', mostrarResultados)
+    /* El blur se demora un toque para que el click sobre un resultado
+     (que primero dispara blur) llegue a procesarse antes de ocultarlos. */
+    buscarCliente.addEventListener('blur', () => {
+      setTimeout(ocultarResultados, 150)
     })
   } else {
     await cargarHistoria()

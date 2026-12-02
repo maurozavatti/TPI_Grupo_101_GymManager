@@ -19,9 +19,15 @@
     <p id="mensaje-historia" class="mensaje-panel" role="status"></p>
 
     <section id="selector-seccion" class="tarjeta-panel" hidden>
-      <div class="campo-formulario">
-        <label for="selector-cliente">Seleccionar cliente</label>
-        <select id="selector-cliente"><option value="">Cargando clientes...</option></select>
+      <div class="campo-formulario campo-busqueda-cliente">
+        <label for="buscar-cliente-historia">Buscar cliente</label>
+        <input
+          type="search"
+          id="buscar-cliente-historia"
+          placeholder="Buscar por nombre, apellido o DNI..."
+          autocomplete="off"
+        />
+        <ul id="resultados-cliente-historia" class="resultados-busqueda" hidden></ul>
       </div>
     </section>
 
