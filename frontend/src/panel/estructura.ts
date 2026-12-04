@@ -97,6 +97,7 @@ export async function prepararPanel(
       <header class="encabezado-panel">
         <div class="barra-superior">
           <div class="cabecera-izquierda">
+            <span class="fecha-hoy-nav" id="fecha-hoy-nav"></span>
             <a class="marca-panel" href="/">GymManager</a>
             <h1 class="sr-only"></h1>
             <nav id="menu-panel" class="menu-panel" aria-label="Menú principal"></nav>
@@ -141,6 +142,7 @@ export async function prepararPanel(
     `
 
     const encabezado = estructura.querySelector('h1')
+    const fechaHoyNav = estructura.querySelector<HTMLElement>('#fecha-hoy-nav')
     const nombre = estructura.querySelector<HTMLElement>('.nombre-panel')
     const rol = estructura.querySelector<HTMLElement>('.rol-panel')
     const avatar = estructura.querySelector<HTMLElement>('.avatar-cuenta')
@@ -179,6 +181,12 @@ export async function prepararPanel(
     }
 
     encabezado.textContent = titulo
+    if (fechaHoyNav) {
+      const fechaTexto = new Intl.DateTimeFormat('es-AR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      }).format(new Date())
+      fechaHoyNav.textContent = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1)
+    }
     nombre.textContent = `${usuario.nombre} ${usuario.apellido}`
     const rolesTexto = obtenerRoles(usuario.rol).join(' / ')
     rol.textContent = rolesTexto

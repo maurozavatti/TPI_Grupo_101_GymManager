@@ -58,6 +58,13 @@
   flex: 1;
 }
 
+.fecha-hoy-nav {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-pequeno);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .marca-panel {
   color: var(--color-principal);
   font-size: var(--texto-subtitulo);
