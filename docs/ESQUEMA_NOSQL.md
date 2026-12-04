@@ -405,7 +405,7 @@ pagos
 | `clienteId` | ObjectId | Cliente al que corresponde el pago. |
 | `tipo` | String | `INSCRIPCION` o `CUOTA`. |
 | `monto` | Decimal128 | Importe monetario conforme al diseño de Atlas confirmado por el equipo. La API debe definir una representación decimal precisa para el transporte JSON. |
-| `fechaPago` | Date (obligatorio en Atlas) | Fecha del cobro. El validador de Atlas compartido exige que el campo exista y sea BSON Date; no admite `null` ni su omisión. |
+| `fechaPago` | Date \| null (obligatorio en Atlas) | Fecha del cobro. El validador de Atlas compartido exige que el campo exista, pero admite `null` en pagos `PENDIENTE` o `VENCIDO`, ya que esa obligación todavía no fue cobrada. No admite la omisión del campo. |
 | `fechaVencimiento` | Date (obligatorio en Atlas) | Fecha de vencimiento. El validador de Atlas compartido exige que el campo exista y sea BSON Date, también para pagos ya cobrados; no admite `null` ni su omisión. |
 | `estado` | String | `PAGADO`, `PENDIENTE` o `VENCIDO`. |
 | `observaciones` | String | Información adicional. |
@@ -435,7 +435,7 @@ El modelo utiliza BSON Decimal128 para importes monetarios. La representación d
 
 Una obligación impaga permanece `PENDIENTE` hasta superar su vencimiento y pasa a `VENCIDO` al consultar pagos. El cobro establece `PAGADO` y `fechaPago`. La carga de cuotas es manual y no cancela obligaciones anteriores. Las restricciones de la implementación se describen en las [limitaciones del MVP](../README.md#6-limitaciones-del-mvp).
 
-**Distinción entre validación y comportamiento funcional:** una obligación pendiente representa un cobro que aún no ocurrió. Esto no implica que Atlas permita guardar `fechaPago: null` o prescindir de alguna fecha: el validador compartido exige ambas como BSON Date. La representación de obligaciones pendientes debe distinguirse de esa restricción de persistencia; aquí no se define una fecha ficticia ni una modificación del validador para resolver la incompatibilidad.
+**Distinción entre validación y comportamiento funcional:** una obligación pendiente representa un cobro que aún no ocurrió, por lo que no existe todavía una fecha de pago real que registrar. Tras evaluar las alternativas, el equipo decidió modificar el validador de Atlas para que `fechaPago` acepte explícitamente el valor `null` en los pagos con estado `PENDIENTE` o `VENCIDO` (el campo sigue siendo obligatorio en el documento, pero su tipo pasa de `date` a `["date", "null"]`). Se descartó asignar una fecha ficticia (por ejemplo, la de vencimiento o la de alta) porque eso alteraría el significado de `fechaPago` como fecha real de cobro.
 
 ---
 

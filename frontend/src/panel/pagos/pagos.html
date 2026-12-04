@@ -35,93 +35,101 @@
 
       <!-- Calendario del mes elegido: marca los dias con pagos o
        vencimientos y permite filtrar la tabla a un dia puntual. -->
-      <div class="calendario-mes">
-        <div class="calendario-encabezado-dias" aria-hidden="true">
-          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-        </div>
-        <div id="calendario-grilla" class="calendario-grilla" role="group" aria-label="Días del mes"></div>
-      </div>
-
-      <button type="button" id="boton-ver-todo-mes" class="boton-secundario" hidden>
-        Ver todo el mes
-      </button>
-
-      <div class="campo-formulario campo-busqueda">
-        <label for="buscar-pago-cliente">Buscar por cliente</label>
-        <input
-          type="search"
-          id="buscar-pago-cliente"
-          placeholder="Buscar por nombre o apellido..."
-          autocomplete="off"
-        />
-      </div>
-
-      <!-- Alta de un pago o una cuota pendiente. -->
-      <form id="formulario-pago" class="tarjeta-panel formulario-pago" hidden>
-        <h3>Registrar pago</h3>
-
-        <div class="rejilla-campos">
-          <div class="campo-formulario campo-ancho">
-            <label for="clienteId">Cliente</label>
-            <select id="clienteId" name="clienteId" required></select>
+      <div class="fila-pagos">
+        <div class="columna-calendario">
+          <div class="calendario-mes">
+            <div class="calendario-encabezado-dias" aria-hidden="true">
+              <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+            <div id="calendario-grilla" class="calendario-grilla" role="group" aria-label="Días del mes"></div>
           </div>
 
-          <div class="campo-formulario">
-            <label for="tipo">Tipo</label>
-            <select id="tipo" name="tipo" required>
-              <option value="INSCRIPCION">Inscripción</option>
-              <option value="CUOTA">Cuota</option>
-            </select>
-          </div>
-
-          <div class="campo-formulario">
-            <label for="monto">Monto</label>
-            <input type="number" id="monto" name="monto" min="1" max="100000000" required />
-          </div>
-
-          <div class="campo-formulario">
-            <label for="fechaVencimiento">Fecha de vencimiento</label>
-            <input type="date" id="fechaVencimiento" name="fechaVencimiento" />
-          </div>
-
-          <div class="campo-formulario campo-confirmacion">
-            <label for="pagado">
-              <input type="checkbox" id="pagado" name="pagado" />
-              Ya está pagado
-            </label>
-          </div>
-
-          <div class="campo-formulario campo-ancho">
-            <label for="observaciones">Observaciones</label>
-            <input type="text" id="observaciones" name="observaciones" maxlength="500" />
-          </div>
-        </div>
-
-        <p id="mensaje-formulario-pago" class="mensaje-panel" role="status"></p>
-
-        <div class="acciones-formulario">
-          <button type="submit" class="boton-panel">Guardar</button>
-          <button id="boton-cancelar-pago" class="boton-secundario" type="button">
-            Cancelar
+          <button type="button" id="boton-ver-todo-mes" class="boton-secundario" hidden>
+            Ver todo el mes
           </button>
         </div>
-      </form>
 
-      <div class="tabla-contenedor tarjeta-panel">
-        <table class="tabla-datos">
-          <thead>
-            <tr>
-              <th>Cliente</th>
-              <th>Tipo</th>
-              <th>Monto</th>
-              <th>Fecha de pago</th>
-              <th>Vencimiento</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="cuerpo-tabla-pagos"></tbody>
-        </table>
+        <div class="columna-derecha">
+          <div class="campo-formulario campo-busqueda">
+            <label for="buscar-pago-cliente">Buscar por cliente</label>
+            <input
+              type="search"
+              id="buscar-pago-cliente"
+              placeholder="Buscar por nombre o apellido..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="fila-formulario-tabla">
+            <!-- Alta de un pago o una cuota pendiente. -->
+            <form id="formulario-pago" class="tarjeta-panel formulario-pago" hidden>
+              <h3>Registrar pago</h3>
+
+              <div class="rejilla-campos">
+                <div class="campo-formulario campo-ancho">
+                  <label for="clienteId">Cliente</label>
+                  <select id="clienteId" name="clienteId" required></select>
+                </div>
+
+                <div class="campo-formulario">
+                  <label for="tipo">Tipo</label>
+                  <select id="tipo" name="tipo" required>
+                    <option value="INSCRIPCION">Inscripción</option>
+                    <option value="CUOTA">Cuota</option>
+                  </select>
+                </div>
+
+                <div class="campo-formulario">
+                  <label for="monto">Monto</label>
+                  <input type="number" id="monto" name="monto" min="1" max="100000000" required />
+                </div>
+
+                <div class="campo-formulario">
+                  <label for="fechaVencimiento">Fecha de vencimiento</label>
+                  <input type="date" id="fechaVencimiento" name="fechaVencimiento" />
+                </div>
+
+                <div class="campo-formulario campo-confirmacion">
+                  <label for="pagado">
+                    <input type="checkbox" id="pagado" name="pagado" />
+                    Ya está pagado
+                  </label>
+                </div>
+
+                <div class="campo-formulario campo-ancho">
+                  <label for="observaciones">Observaciones</label>
+                  <input type="text" id="observaciones" name="observaciones" maxlength="500" />
+                </div>
+              </div>
+
+              <p id="mensaje-formulario-pago" class="mensaje-panel" role="status"></p>
+
+              <div class="acciones-formulario">
+                <button type="submit" class="boton-panel">Guardar</button>
+                <button id="boton-cancelar-pago" class="boton-secundario" type="button">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+
+            <div class="tabla-contenedor tarjeta-panel">
+              <table class="tabla-datos">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Fecha de pago</th>
+                    <th>Vencimiento</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpo-tabla-pagos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

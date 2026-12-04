@@ -289,7 +289,7 @@ classDiagram
 
 El diagrama representa siete colecciones y sus documentos embebidos. `Rutina`, `EjercicioRutina`, `HistoriaClinica`, `ContactoEmergencia`, `HistorialClientes`, `FranjaHoraria` y `Trabajo` se almacenan dentro de otros documentos. Las enumeraciones expresan valores permitidos.
 
-Las referencias entre cuenta y ficha son opcionales y únicas con índices sparse. Cuando no hay vínculo, se omiten en persistencia. Las fechas de baja pueden estar ausentes o ser nulas en registros anteriores. El validador de pagos compartido exige `fechaPago` y `fechaVencimiento` como BSON Date, sin valores nulos ni omisiones. La distinción entre esa restricción y el comportamiento de obligaciones pendientes se explica en [ESQUEMA_NOSQL.md](ESQUEMA_NOSQL.md).
+Las referencias entre cuenta y ficha son opcionales y únicas con índices sparse. Cuando no hay vínculo, se omiten en persistencia. Las fechas de baja pueden estar ausentes o ser nulas en registros anteriores. El validador de pagos compartido exige la presencia de `fechaPago` y `fechaVencimiento`, sin omisiones; `fechaVencimiento` siempre debe ser BSON Date, mientras que `fechaPago` admite además `null` en pagos aún no cobrados. La distinción entre esa restricción y el comportamiento de obligaciones pendientes se explica en [ESQUEMA_NOSQL.md](ESQUEMA_NOSQL.md).
 
 `usuarioModificacionId` identifica la última modificación clínica cuando existe. La cardinalidad opcional permite consultar información anterior sin autor registrado. Los metadatos de ciclos descritos en el esquema no generan obligaciones por sí mismos.
 
