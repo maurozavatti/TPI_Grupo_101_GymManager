@@ -171,6 +171,47 @@
   accent-color: var(--color-principal);
 }
 
+.selector-dia-turnos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-pequeno);
+  margin-bottom: var(--espacio-mediano);
+}
+
+.filtro-entrenador-turnos {
+  max-width: 20rem;
+  margin-bottom: var(--espacio-mediano);
+}
+
+.boton-dia-turnos {
+  padding: var(--espacio-pequeno) var(--espacio-mediano);
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pequeno);
+  font-weight: var(--peso-medio);
+  transition:
+    border-color var(--transicion-rapida),
+    background-color var(--transicion-rapida),
+    color var(--transicion-rapida);
+}
+
+.boton-dia-turnos:hover:not(.boton-dia-seleccionado) {
+  border-color: var(--color-principal);
+  color: var(--color-principal-hover);
+}
+
+.boton-dia-turnos:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.boton-dia-seleccionado {
+  color: var(--color-superficie);
+  background: var(--color-principal);
+  border-color: var(--color-principal);
+}
+
 .acciones-lote {
   display: flex;
   align-items: center;

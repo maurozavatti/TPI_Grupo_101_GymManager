@@ -83,6 +83,10 @@ if (usuario) {
 
   const mensaje = elemento<HTMLParagraphElement>('#mensaje-turnos')
   const cuerpoTabla = elemento<HTMLTableSectionElement>('#cuerpo-tabla-turnos')
+
+  const selectorDia = elemento<HTMLDivElement>('#selector-dia-turnos')
+  const contenedorFiltroEntrenador = elemento<HTMLDivElement>('#filtro-entrenador-contenedor')
+  const filtroEntrenador = elemento<HTMLSelectElement>('#filtro-entrenador')
   const columnaSeleccion = elemento<HTMLTableCellElement>('#columna-seleccion')
   const botonNuevoTurno = elemento<HTMLButtonElement>('#boton-nuevo-turno')
   const botonGenerarAgenda = elemento<HTMLButtonElement>('#boton-generar-agenda')
@@ -128,8 +132,53 @@ if (usuario) {
 
 
   columnaSeleccion.hidden = !esAdmin
+  contenedorFiltroEntrenador.hidden = !esAdmin
 
   const seleccionLote = new Set<string>()
+
+  /* La pantalla arranca mostrando el dia de hoy (ver construirSelectorDia). */
+  let turnosCargados: Turno[] = []
+  let diaSeleccionado = diasSemana[(new Date().getDay() + 6) % 7]
+  /* "" significa "todos los entrenadores" (sin filtrar). Solo lo usa el Administrador. */
+  let entrenadorSeleccionado = ''
+
+  function poblarFiltroEntrenador(): void {
+    filtroEntrenador.replaceChildren(new Option('Todos los entrenadores', ''))
+    for (const entrenador of entrenadores) {
+      filtroEntrenador.add(new Option(`${entrenador.apellido}, ${entrenador.nombre}`, entrenador.id))
+    }
+  }
+
+  function construirSelectorDia(): void {
+    selectorDia.replaceChildren()
+    for (const dia of diasSemana) {
+      const boton = document.createElement('button')
+      boton.type = 'button'
+      boton.className = 'boton-dia-turnos'
+      boton.textContent = textoDia(dia)
+      boton.classList.toggle('boton-dia-seleccionado', dia === diaSeleccionado)
+      boton.setAttribute('aria-pressed', String(dia === diaSeleccionado))
+      boton.addEventListener('click', () => {
+        if (dia === diaSeleccionado) return
+        diaSeleccionado = dia
+        seleccionLote.clear()
+        actualizarAccionesLote()
+        for (const otroBoton of selectorDia.querySelectorAll('.boton-dia-turnos')) {
+          otroBoton.classList.toggle('boton-dia-seleccionado', otroBoton.textContent === textoDia(dia))
+          otroBoton.setAttribute('aria-pressed', String(otroBoton.textContent === textoDia(dia)))
+        }
+        aplicarFiltroDia()
+      })
+      selectorDia.append(boton)
+    }
+  }
+
+  function aplicarFiltroDia(): void {
+    dibujarTabla(turnosCargados.filter(turno =>
+      turno.dia === diaSeleccionado
+      && (!entrenadorSeleccionado || turno.entrenadorId === entrenadorSeleccionado),
+    ))
+  }
 
   let entrenadores: EntrenadorOpcion[] = []
 
@@ -222,9 +271,10 @@ if (usuario) {
     try {
       const datos = await solicitarAPI<{ turnos: Turno[] }>('/api/turnos')
       mensaje.textContent = ''
+      turnosCargados = datos.turnos
       seleccionLote.clear()
       actualizarAccionesLote()
-      dibujarTabla(datos.turnos)
+      aplicarFiltroDia()
     } catch (error) {
       mensaje.textContent = error instanceof Error
         ? error.message
@@ -244,7 +294,9 @@ if (usuario) {
       const fila = document.createElement('tr')
       const celda = document.createElement('td')
       celda.colSpan = esAdmin ? 8 : 7
-      celda.textContent = 'Todavía no hay turnos creados.'
+      celda.textContent = entrenadorSeleccionado
+        ? `Ese entrenador no tiene turnos los ${textoDia(diaSeleccionado).toLowerCase()}.`
+        : `Todavía no hay turnos creados para ${textoDia(diaSeleccionado).toLowerCase()}.`
       fila.append(celda)
       cuerpoTabla.append(fila)
       return
@@ -644,6 +696,13 @@ if (usuario) {
     await enviarGenerarAgenda()
   })
 
+  filtroEntrenador.addEventListener('change', () => {
+    entrenadorSeleccionado = filtroEntrenador.value
+    aplicarFiltroDia()
+  })
+
+  construirSelectorDia()
   await cargarEntrenadores()
+  poblarFiltroEntrenador()
   await cargarTurnos()
 }
