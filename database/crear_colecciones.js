@@ -168,7 +168,7 @@ db.createCollection("pagos", {
         tipo: { enum: ["INSCRIPCION", "CUOTA"] },
         // monto se guarda como Decimal128 (pesos sin centavos).
         monto: { bsonType: "decimal" },
-        fechaPago: { bsonType: "date" },
+        fechaPago: { bsonType: ["date", "null"] },
         fechaVencimiento: { bsonType: "date" },
         estado: { enum: ["PAGADO", "PENDIENTE", "VENCIDO"] },
         observaciones: { bsonType: "string" },
