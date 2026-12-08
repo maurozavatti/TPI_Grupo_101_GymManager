@@ -253,6 +253,8 @@ La documentación describe el alcance, el diseño y los criterios de aceptación
 | [Diagramas de secuencia](docs/DIAGRAMAS_DE_SECUENCIA.md) | Interacción entre componentes. |
 | [Seguridad](docs/SEGURIDAD.md) | Autenticación, permisos y datos sensibles. |
 | [Mockups](docs/MOCKUPS.md) | Referencias conceptuales de la interfaz. |
+| [Informe Final](docs/INFORME_FINAL_GYM_MANAGER.pdf) | Informe final del TFI. |
+
 
 ---
 
