@@ -204,6 +204,9 @@ if (usuario) {
       }
 
       fila.append(celdaAcciones)
+      Array.from(fila.cells).forEach((celda, indice) => {
+        celda.dataset.etiqueta = cuerpoTabla.closest('table')!.tHead!.rows[0].cells[indice].textContent
+      })
       cuerpoTabla.append(fila)
     }
   }
@@ -373,6 +376,9 @@ if (usuario) {
         crearCelda(estado),
       )
 
+      Array.from(fila.cells).forEach((celda, indice) => {
+        celda.dataset.etiqueta = filaEncabezado.cells[indice].textContent
+      })
       cuerpo.append(fila)
     }
 

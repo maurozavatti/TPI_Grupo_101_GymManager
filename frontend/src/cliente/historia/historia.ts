@@ -106,21 +106,15 @@ if (usuario) {
       void cargarHistoria(cliente.id)
     }
 
-    function mostrarResultados(): void {
-      const busqueda = normalizarTexto(buscarCliente.value.trim())
+    function mostrarResultados(textoBuscado = buscarCliente.value): void {
+      const busqueda = normalizarTexto(textoBuscado.trim())
       resultadosCliente.replaceChildren()
-
-      if (!busqueda) {
-        ocultarResultados()
-        return
-      }
 
       const coincidencias = clientes
         .filter((cliente) => {
           const texto = normalizarTexto(`${cliente.nombre} ${cliente.apellido} ${cliente.dni}`)
           return texto.includes(busqueda)
         })
-        .slice(0, 20)
 
       if (coincidencias.length === 0) {
         const item = document.createElement('li')
@@ -161,11 +155,19 @@ if (usuario) {
       }
       mostrarResultados()
     })
-    buscarCliente.addEventListener('focus', mostrarResultados)
-    /* El blur se demora un toque para que el click sobre un resultado
-     (que primero dispara blur) llegue a procesarse antes de ocultarlos. */
-    buscarCliente.addEventListener('blur', () => {
-      setTimeout(ocultarResultados, 150)
+    buscarCliente.addEventListener('focus', () => mostrarResultados(''))
+    buscarCliente.addEventListener('click', () => {
+      if (resultadosCliente.hidden) mostrarResultados('')
+    })
+    document.addEventListener('pointerdown', evento => {
+      if (evento.target instanceof Node && !selectorSeccion.contains(evento.target)) {
+        ocultarResultados()
+      }
+    })
+    selectorSeccion.addEventListener('focusout', evento => {
+      if (evento.relatedTarget instanceof Node && !selectorSeccion.contains(evento.relatedTarget)) {
+        ocultarResultados()
+      }
     })
   } else {
     await cargarHistoria()

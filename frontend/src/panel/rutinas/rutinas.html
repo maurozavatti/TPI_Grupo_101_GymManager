@@ -23,21 +23,15 @@
     <p id="mensaje-rutinas" class="mensaje-panel" role="status"></p>
 
     <section class="tarjeta-panel tarjeta-selector">
-      <div class="campo-formulario">
+      <div class="campo-formulario campo-busqueda-cliente">
         <label for="buscar-cliente-rutina">Buscar cliente</label>
         <input
           type="search"
           id="buscar-cliente-rutina"
-          placeholder="Buscar por nombre o apellido..."
+          placeholder="Buscar por nombre, apellido o DNI..."
           autocomplete="off"
         />
-      </div>
-
-      <div class="campo-formulario">
-        <label for="selector-cliente">Seleccionar cliente</label>
-        <select id="selector-cliente">
-          <option value="">Cargando clientes...</option>
-        </select>
+        <ul id="resultados-clientes" class="resultados-busqueda" hidden></ul>
       </div>
 
       <div id="datos-cliente" hidden>

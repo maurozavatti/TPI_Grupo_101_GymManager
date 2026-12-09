@@ -4,6 +4,7 @@ import { solicitarAPI } from '../../servicios/api.ts'
 interface Cliente {
   id: string
   nombre: string
+  dni: string
   apellido: string
   activo: boolean
   vinculado: boolean
@@ -54,7 +55,7 @@ if (usuario) {
     return encontrado
   }
 
-  const selectorCliente = elemento<HTMLSelectElement>('#selector-cliente')
+  const resultadosCliente = elemento<HTMLUListElement>('#resultados-clientes')
   const buscarClienteRutina = elemento<HTMLInputElement>('#buscar-cliente-rutina')
   const mensajeGeneral = elemento<HTMLParagraphElement>('#mensaje-rutinas')
   const datosCliente = elemento<HTMLElement>('#datos-cliente')
@@ -113,27 +114,11 @@ if (usuario) {
     return rutinas.find(rutina => rutina.id === rutinaSeleccionadaId) ?? null
   }
 
-  function obtenerCliente(id: string): Cliente | null {
-    return clientes.find(cliente => cliente.id === id) ?? null
-  }
-
   function normalizarTexto(texto: string): string {
     return texto
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-  }
-
-  /* El select arranca sin mostrar a ningun cliente (solo el placeholder):
-   recien aparecen opciones a medida que se escribe en el buscador, para
-   no tener un listado completo "de una" y otro que filtra al mismo tiempo. */
-  function aplicarFiltroClienteRutina(): void {
-    const busqueda = normalizarTexto(buscarClienteRutina.value.trim())
-
-    for (const opcion of selectorCliente.options) {
-      if (!opcion.value) continue
-      opcion.hidden = busqueda.length === 0 || !normalizarTexto(opcion.textContent ?? '').includes(busqueda)
-    }
   }
 
   function mostrarDatosCliente(cliente: Cliente): void {
@@ -161,14 +146,7 @@ if (usuario) {
       clientes = datosClientes.clientes.filter(cliente => cliente.activo)
       catalogo = datosEjercicios.ejercicios.filter(ejercicio => ejercicio.activo)
 
-      selectorCliente.replaceChildren(
-        new Option('Escribí arriba para buscar un cliente...', ''),
-        ...clientes.map(cliente => new Option(
-          `${cliente.apellido}, ${cliente.nombre}`,
-          cliente.id,
-        )),
-      )
-      aplicarFiltroClienteRutina()
+      clientes.sort((a, b) => a.apellido.localeCompare(b.apellido, 'es') || a.nombre.localeCompare(b.nombre, 'es'))
 
       mostrarMensaje(
         `${clientes.length} clientes activos y ${catalogo.length} ejercicios disponibles.`,
@@ -200,6 +178,7 @@ if (usuario) {
         rutinaVigente: Rutina | null
       }>(`/api/rutinas?clienteId=${encodeURIComponent(clienteId)}`)
 
+      if (clienteSeleccionado?.id !== clienteId) return
       rutinas = datos.rutinas
 
       rutinaSeleccionadaId = datos.rutinaVigente?.id
@@ -221,6 +200,7 @@ if (usuario) {
         `${rutinas.length} rutinas encontradas para el cliente.`,
       )
     } catch (error) {
+      if (clienteSeleccionado?.id !== clienteId) return
       rutinas = []
       rutinaSeleccionadaId = ''
       mostrarHistorial()
@@ -531,6 +511,9 @@ if (usuario) {
         crearCelda(ejercicio.observaciones || '—'),
       )
 
+      Array.from(fila.cells).forEach((celda, indice) => {
+        celda.dataset.etiqueta = cuerpoDetalle.closest('table')!.tHead!.rows[0].cells[indice].textContent
+      })
       cuerpoDetalle.append(fila)
     }
 
@@ -647,11 +630,54 @@ if (usuario) {
     }
   })
 
-  buscarClienteRutina.addEventListener('input', aplicarFiltroClienteRutina)
+  function ocultarResultados(): void {
+    resultadosCliente.replaceChildren()
+    resultadosCliente.hidden = true
+  }
 
-  selectorCliente.addEventListener('change', async () => {
-    const cliente = obtenerCliente(selectorCliente.value)
+  function elegirCliente(cliente: Cliente): void {
+    buscarClienteRutina.value = `${cliente.apellido}, ${cliente.nombre}${cliente.activo ? '' : ' (inactivo)'}`
+    ocultarResultados()
+    void seleccionarCliente(cliente)
+  }
 
+  function mostrarResultados(textoBuscado = buscarClienteRutina.value): void {
+    const busqueda = normalizarTexto(textoBuscado.trim())
+    resultadosCliente.replaceChildren()
+
+    const coincidencias = clientes
+      .filter((cliente) => {
+        const texto = normalizarTexto(`${cliente.nombre} ${cliente.apellido} ${cliente.dni}`)
+        return texto.includes(busqueda)
+      })
+
+    if (coincidencias.length === 0) {
+      const item = document.createElement('li')
+      item.className = 'sin-resultados'
+      item.textContent = 'No se encontraron clientes.'
+      resultadosCliente.append(item)
+      resultadosCliente.hidden = false
+      return
+    }
+
+    for (const cliente of coincidencias) {
+      const item = document.createElement('li')
+      const boton = document.createElement('button')
+      boton.type = 'button'
+      boton.className = `resultado-cliente${cliente.activo ? '' : ' inactivo'}`
+      boton.textContent = `${cliente.apellido}, ${cliente.nombre} · DNI ${cliente.dni}${cliente.activo ? '' : ' (inactivo)'}`
+      boton.addEventListener('click', () => elegirCliente(cliente))
+      item.append(boton)
+      resultadosCliente.append(item)
+    }
+    resultadosCliente.hidden = false
+  }
+
+  async function seleccionarCliente(cliente: Cliente | null): Promise<void> {
+    if (cliente === clienteSeleccionado) return
+
+    tarjetaHistorial.hidden = true
+    tarjetaDetalle.hidden = true
     clienteSeleccionado = cliente
     cerrarEditor()
 
@@ -665,6 +691,20 @@ if (usuario) {
 
     mostrarDatosCliente(cliente)
     await cargarRutinasCliente(cliente.id)
+  }
+
+  buscarClienteRutina.addEventListener('input', () => {
+    void seleccionarCliente(null)
+    mostrarResultados()
+  })
+  buscarClienteRutina.addEventListener('focus', () => mostrarResultados(''))
+  buscarClienteRutina.addEventListener('click', () => {
+    if (resultadosCliente.hidden) mostrarResultados('')
+  })
+  buscarClienteRutina.closest('.campo-busqueda-cliente')?.addEventListener('focusout', evento => {
+    if (evento instanceof FocusEvent && evento.relatedTarget instanceof Node &&
+        (evento.currentTarget as Element).contains(evento.relatedTarget)) return
+    ocultarResultados()
   })
 
   botonNueva.addEventListener('click', () => {
