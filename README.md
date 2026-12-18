@@ -4,7 +4,7 @@
 > **Alcance:** MVP para un gimnasio · primeras dos entregas académicas aprobadas
 > **Nombre:** Gym Manager
 
-[Demostración en Render](https://gymmanager-grupo-101.onrender.com/) · [Instalación y ejecución](#12-tecnologías-instalación-y-demostración) · [Documentación](#16-documentación-del-proyecto)
+[Demostración en Render](https://gymmanager-grupo-101.onrender.com/) · [Video de defensa](https://youtu.be/JbESUa6lzI8) · [Instalación y ejecución](#12-tecnologías-instalación-y-demostración) · [Documentación](#16-documentación-del-proyecto)
 
 ---
 
@@ -254,6 +254,7 @@ La documentación describe el alcance, el diseño y los criterios de aceptación
 | [Seguridad](docs/SEGURIDAD.md) | Autenticación, permisos y datos sensibles. |
 | [Mockups](docs/MOCKUPS.md) | Referencias conceptuales de la interfaz. |
 | [Informe Final](docs/INFORME_FINAL_GYM_MANAGER.pdf) | Informe final del TFI. |
+| [Video de defensa](https://youtu.be/JbESUa6lzI8) | Presentación del equipo y demo en vivo de la aplicación. |
 
 
 ---
